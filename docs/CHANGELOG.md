@@ -19,7 +19,7 @@
   - `.gitignore` (+1 / -0)
   - `docs/CHANGELOG.md`
 
-- **Git 提交**：待提交
+- **Git 提交**：`f59a4a8 fix(tools): merge live-saved photos into manifest on fetch`
 
 ---
 
