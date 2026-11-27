@@ -74,7 +74,7 @@
   - `.gitignore` (+3 / -0)
   - `docs/CHANGELOG.md` (+28 / -1)
 
-- **Git 提交**：待提交
+- **Git 提交**：`41e646b feat(tools): add face reference-photo harvester`，已推送至 `origin/main`。`data/faces/`、`data/faces.jsonl` 含学号与人脸照片，仅保留在本地，未提交。
 
 ---
 
