@@ -1,0 +1,13 @@
+data/photos/
+data/state/
+data/probe/
+data/*.log
+# 含真实姓名、学号、deviceId 的采集结果，留在本地
+data/hits.jsonl
+data/sessions.jsonl
+data/manifest.jsonl
+data/photos_live.jsonl
+data/verify.jsonl
+__pycache__/
+*.pyc
+.DS_Store
