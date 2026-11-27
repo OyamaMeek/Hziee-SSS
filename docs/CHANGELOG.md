@@ -26,6 +26,6 @@
   - `.gitignore` (+3 / -0)
   - `docs/CHANGELOG.md` (新建)
 
-- **Git 提交**：未提交（本次会话未授权 Git 操作）
+- **Git 提交**：`279533b feat(tools): add one-command harvester for SSS punch-record photos`，已推送至 `origin/main`。含真实姓名、学号、deviceId 的 `data/hits.jsonl`、`data/sessions.jsonl`、`data/manifest.jsonl`、`data/photos_live.jsonl`、`data/verify.jsonl` 仅保留在本地，未提交。
 
 ---
