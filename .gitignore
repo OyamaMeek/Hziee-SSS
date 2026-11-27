@@ -11,3 +11,4 @@ data/verify.jsonl
 __pycache__/
 *.pyc
 .DS_Store
+.agent/

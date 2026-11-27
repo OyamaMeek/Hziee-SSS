@@ -509,9 +509,16 @@ def collect_hits(sessions):
     return hits
 
 
+def write_manifest(path, old, hits):
+    rows = dict(old)
+    rows.update(hits)
+    write_jsonl(path, list(rows.values()))
+
+
 def fetch(client, hits, args, out):
     photos_dir = os.path.join(out, "photos")
-    old = {row.get("path"): row for row in load_jsonl(os.path.join(out, "manifest.jsonl"))}
+    manifest_path = os.path.join(out, "manifest.jsonl")
+    old = {row.get("path"): row for row in load_jsonl(manifest_path)}
     for row in load_jsonl(os.path.join(out, "photos_live.jsonl")):
         if row.get("path"):
             old[row["path"]] = row
@@ -546,13 +553,13 @@ def fetch(client, hits, args, out):
 
     log("[fetch] 照片总数 %d，待下载 %d，已存在 %d" % (len(hits), len(jobs), skipped))
     if not jobs:
+        write_manifest(manifest_path, old, hits)
         return 0
 
     ok = 0
     fail = 0
     total = 0
     started = time.time()
-    manifest_path = os.path.join(out, "manifest.jsonl")
     with ThreadPoolExecutor(max_workers=min(args.workers, 16)) as pool:
         futures = {}
         for path, row, dest in jobs:
@@ -581,9 +588,9 @@ def fetch(client, hits, args, out):
                 elapsed = max(time.time() - started, 1e-6)
                 log("[fetch] %d/%d  成功 %d  失败 %d  %.1f 张/秒  已存 %.1f MB" % (
                     ok + fail, len(jobs), ok, fail, (ok + fail) / elapsed, total / 1048576.0))
-                write_jsonl(manifest_path, list(hits.values()))
+                write_manifest(manifest_path, old, hits)
 
-    write_jsonl(manifest_path, list(hits.values()))
+    write_manifest(manifest_path, old, hits)
     return fail
 
 
