@@ -121,3 +121,47 @@ mock 复现了双次编码的 Data、punchRecords 结构与 JPEG 静态目录，
 - 先写 `.part` 再 `os.replace`，校验 `FFD8` 开头、`FFD9` 结尾并解析 SOF 得到宽高，非完整 JPEG 不落盘。
 - 每 20 张落一次 manifest，中断不丢已完成条目的元数据。
 - 4xx 直接判失败不重试，5xx 与超时按 0.2/0.4/0.6 秒退避重试。
+
+## grab_faces.py：保存刷脸底库参考照
+
+打卡时的比对底库照（学生自己上传的证件照）存放在静态目录里，路径格式为
+`/upload/sports/user_face_photo/<YYYYMMDD>/<学号>.jpg`，**不需要任何凭据**就能 GET。
+文件名就是学号，只有日期目录需要枚举；目录本身不可列举，缺 key 返回 500 而不是 404。
+
+日期目录是快照批次：同一批学生会在多个日期各留一份，最新批次（如 20261126）覆盖全部已上传底库的学生。
+因此按「一个最新日期目录 × 学号区间」扫描，就能整体导出。
+
+两种模式：
+
+按学号自动定位（扫描 2024-01-01 至今全部日期目录，默认只保留最新一份）：
+
+    python3 tools/grab_faces.py --sids 269820101,269820130 --out data
+    python3 tools/grab_faces.py --sids-file sids.txt --all-versions --out data
+
+按日期目录枚举学号区间（区间可逗号分隔多段）：
+
+    python3 tools/grab_faces.py --dir 20261126 --range 269820000-269829999 --workers 96 --out data
+
+产出：
+
+    data/faces/<学号>/<日期>.jpg    落盘底库照
+    data/faces.jsonl               学号、日期、原路径、字节数、sha256、宽高
+
+参数：
+
+| 参数 | 说明 | 默认 |
+| --- | --- | --- |
+| --sids / --sids-file | 学号清单 | 无 |
+| --dir / --range | 日期目录 + 学号区间 | 无 |
+| --date-from / --date-to | 按学号模式扫描的日期范围 | 2024-01-01 / 今天 |
+| --all-versions | 保留该学号的全部日期版本 | 关闭 |
+| --workers | 并发线程 | 64 |
+| --force | 忽略本地同尺寸文件重新下载 | 关闭 |
+| --sids-out | 目录模式的命中清单输出路径 | 无 |
+
+行为说明：
+
+- 请求走线程级 keep-alive 连接，实测约 450-500 个学号/秒。
+- 缺 key 的 500 与 200 但返回 JSON 错误体的响应都判为无文件，不落盘。
+- 校验 `FFD8FF` 开头且能解析出 SOF 宽高才写入；部分对象没有结尾 EOI，宽松处理。
+- manifest 按 (学号, 日期) 去重合并，重跑只补新增。

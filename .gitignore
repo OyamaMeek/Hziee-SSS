@@ -8,6 +8,9 @@ data/sessions.jsonl
 data/manifest.jsonl
 data/photos_live.jsonl
 data/verify.jsonl
+data/faces/
+data/faces.jsonl
+data/face-probe-*.json
 __pycache__/
 *.pyc
 .DS_Store
